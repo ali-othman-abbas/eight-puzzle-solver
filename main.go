@@ -7,11 +7,10 @@ import (
 )
 
 type state struct {
-	board     [3][3]int
-	row       int
-	col       int
-	cost      int
-	huaristic int
+	board [3][3]int
+	row   int
+	col   int
+	total int
 }
 
 func main() {
@@ -25,9 +24,7 @@ func main() {
 
 func solveEightPuzzle(puzzle [3][3]int) {
 	pq := priorityqueue.NewWith[state](func(x, y state) int {
-		xTotal := x.cost + x.huaristic
-		yTotal := y.cost + y.huaristic
-		return xTotal - yTotal
+		return x.total - y.total
 	})
 	rowLen := len(puzzle)
 	colLen := len(puzzle[0])
@@ -67,11 +64,10 @@ end:
 	directions := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
 
 	pq.Enqueue(state{
-		board:     puzzle,
-		row:       row,
-		col:       col,
-		cost:      0,
-		huaristic: initalHuaristic,
+		board: puzzle,
+		row:   row,
+		col:   col,
+		total: initalHuaristic + 0,
 	})
 
 	prevMap := make(map[[3][3]int][3][3]int)
@@ -80,7 +76,7 @@ end:
 	found := false
 	for !pq.Empty() {
 		_state, _ := pq.Peek()
-		board, row, col, cost, huaristic := _state.board, _state.row, _state.col, _state.cost, _state.huaristic
+		board, row, col, total := _state.board, _state.row, _state.col, _state.total
 		visited[board] = true
 		if board == goal {
 			found = true
@@ -103,21 +99,20 @@ end:
 			}
 			prevMap[newBoard] = board
 
-			newCost := cost + 1
+			newTotal := total + 1
 			swappedCorrectRow := (newBoard[row][col] - 1) / 3
 			swappedCorrectCol := (newBoard[row][col] - 1) % 3
 			oldSwappedManDis := abs(swappedCorrectRow-newRow) + abs(swappedCorrectCol-newCol)
 			newSwappedManDis := abs(swappedCorrectRow-col) + abs(swappedCorrectCol-col)
 			oldZeroManDis := abs(2-row) + abs(2-col)
 			newZeroManDis := abs(2-newRow) + abs(2-newCol)
-			newHuaristic := huaristic - oldSwappedManDis - oldZeroManDis + newSwappedManDis + newZeroManDis
+			newTotal = newTotal - oldSwappedManDis - oldZeroManDis + newSwappedManDis + newZeroManDis
 
 			pq.Enqueue(state{
-				board:     newBoard,
-				row:       newRow,
-				col:       newCol,
-				cost:      newCost,
-				huaristic: newHuaristic,
+				board: newBoard,
+				row:   newRow,
+				col:   newCol,
+				total: newTotal,
 			})
 		}
 	}
