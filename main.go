@@ -7,10 +7,11 @@ import (
 )
 
 type state struct {
-	board [3][3]int
-	row   int
-	col   int
-	total int
+	board     [3][3]int
+	row       int
+	col       int
+	cost      int
+	huaristic int
 }
 
 func main() {
@@ -24,7 +25,7 @@ func main() {
 
 func solveEightPuzzle(puzzle [3][3]int) {
 	pq := priorityqueue.NewWith[state](func(x, y state) int {
-		return x.total - y.total
+		return (x.cost + x.huaristic) - (y.cost + y.huaristic)
 	})
 	rowLen := len(puzzle)
 	colLen := len(puzzle[0])
@@ -67,7 +68,8 @@ end:
 		board: puzzle,
 		row:   row,
 		col:   col,
-		total: initalHuaristic + 0,
+		cost: 0,
+		huaristic: initalHuaristic,
 	})
 
 	prevMap := make(map[[3][3]int][3][3]int)
@@ -76,7 +78,7 @@ end:
 	found := false
 	for !pq.Empty() {
 		_state, _ := pq.Peek()
-		board, row, col, total := _state.board, _state.row, _state.col, _state.total
+		board, row, col, cost, huarsitic := _state.board, _state.row, _state.col, _state.cost, _state.huaristic
 		visited[board] = true
 		if board == goal {
 			found = true
@@ -99,20 +101,21 @@ end:
 			}
 			prevMap[newBoard] = board
 
-			newTotal := total + 1
+			newCost := cost + 1
 			swappedCorrectRow := (newBoard[row][col] - 1) / 3
 			swappedCorrectCol := (newBoard[row][col] - 1) % 3
 			oldSwappedManDis := abs(swappedCorrectRow-newRow) + abs(swappedCorrectCol-newCol)
 			newSwappedManDis := abs(swappedCorrectRow-col) + abs(swappedCorrectCol-col)
 			oldZeroManDis := abs(2-row) + abs(2-col)
 			newZeroManDis := abs(2-newRow) + abs(2-newCol)
-			newTotal = newTotal - oldSwappedManDis - oldZeroManDis + newSwappedManDis + newZeroManDis
+			newHuaristic := huarsitic - oldSwappedManDis - oldZeroManDis + newSwappedManDis + newZeroManDis
 
 			pq.Enqueue(state{
 				board: newBoard,
 				row:   newRow,
 				col:   newCol,
-				total: newTotal,
+				cost: newCost,
+				huaristic: newHuaristic,
 			})
 		}
 	}
